@@ -12,6 +12,10 @@ Relasi: **1 Parent ke N Child**. Setiap node `Elm_Komputer` menyimpan pointer `n
 
 <div align="center">
   <img src="docs/Tubes%20STD%20-%20MLL%20-%20Warnet.png" alt="Diagram Multi Linked List Warnet" width="750"/>
+  <br/><br/>
+  <a href="https://drive.google.com/file/d/1OAvOluL76jH5_cY1girT5Gz8NU-t_0wL/view">
+    <img src="https://img.shields.io/badge/Diagram-Buka%20di%20draw.io-F08705?style=flat-square&logo=diagramsdotnet&logoColor=white" alt="Buka di draw.io"/>
+  </a>
 </div>
 
 | Komponen | Tipe / Struct | Atribut & Pointer |
@@ -40,6 +44,8 @@ Tubes---MLL---Warnet/
 │   ├── MLL.cpp                      # Implementasi operasi MLL
 │   ├── main.cpp                     # Menu CLI & main program
 │   └── Warnet.cbp                   # File proyek Code::Blocks
+├── tests/
+│   └── test_input.txt               # Input test case untuk tes
 ├── .gitignore
 └── README.md
 ```
