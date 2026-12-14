@@ -5,8 +5,8 @@
 using namespace std;
 
 struct Infotype_Billing{
-    string idBilling, namaUser, jamMulai;
-    int durasi, totalBayar;
+    string idBilling, namaUser;
+    int durasi, totalBayar, jamMulai, jamSelesai;
 };
 
 typedef struct Elm_Billing *Adr_Billing;
@@ -37,7 +37,7 @@ Adr_Komputer findKomputer(List_Warnet L, string idPC);
 void insertKomputer(List_Warnet &L, Adr_Komputer K);
 void deleteKomputer(List_Warnet &L, string idPC);
 void printKomputer(List_Warnet L);
-Adr_Billing createBilling(string idBilling, string namaUser, string jamMulai, int durasi);
+Adr_Billing createBilling(string idBilling, string namaUser, int jamMulai, int durasi);
 Adr_Billing findBilling(Adr_Komputer K, string idBilling);
 void insertBilling(Adr_Komputer &K, Adr_Billing B);
 void deleteBilling(Adr_Komputer &K, string idBilling);

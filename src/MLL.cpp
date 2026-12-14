@@ -92,12 +92,13 @@ void printKomputer(List_Warnet L) {
 }
 
 // 2. Operasi Child (Billing)
-Adr_Billing createBilling(string idBilling, string namaUser, string jamMulai, int durasi) {
+Adr_Billing createBilling(string idBilling, string namaUser, int jamMulai, int durasi) {
     Adr_Billing B = new Elm_Billing;
     B->info.idBilling = idBilling;
     B->info.namaUser = namaUser;
     B->info.jamMulai = jamMulai;
     B->info.durasi = durasi;
+    B->info.jamSelesai = 0;
     B->info.totalBayar = 0;
     B->next = nullptr;
     return B;
@@ -116,6 +117,22 @@ Adr_Billing findBilling(Adr_Komputer K, string idBilling) {
     }
 }
 
+bool bentrok(Adr_Komputer K, Adr_Billing B) {
+    Adr_Billing Q = K->nextBilling;
+    int s1 = B->info.jamMulai;
+    int e1 = s1 + B->info.durasi;
+    int s2, e2;
+    while (Q != nullptr) {
+        s2 = Q->info.jamMulai;
+        e2 = s2 + Q->info.durasi;
+        if (s1 < e2 && s2 < e1) {
+            return true;
+        }
+        Q = Q->next;
+    }
+    return false;
+}
+
 // Insert Last
 void insertBilling(Adr_Komputer &K, Adr_Billing B) {
     Adr_Billing Q;
@@ -123,8 +140,13 @@ void insertBilling(Adr_Komputer &K, Adr_Billing B) {
         cout << "Komputer tidak ditemukan!" << endl;
     } else if (findBilling(K, B->info.idBilling) != nullptr) {
         cout << "ID Billing sudah terdaftar pada komputer ini!" << endl;
+    } else if (B->info.jamMulai < 0 || B->info.durasi <= 0 || B->info.jamMulai + B->info.durasi > 24) {
+        cout << "Jam atau durasi tidak valid!" << endl;
+    } else if (bentrok(K, B)) {
+        cout << "Jam bentrok dengan billing lain pada komputer ini!" << endl;
     } else {
         B->info.totalBayar = B->info.durasi * K->info.tarifPerJam;
+        B->info.jamSelesai = B->info.jamMulai + B->info.durasi;
         if (K->nextBilling == nullptr) {
             K->nextBilling = B;
         } else {
@@ -178,7 +200,7 @@ void printBilling(Adr_Komputer K) {
             } else {
                 cout << " |--";
             }
-            cout << " ID Billing: " << B->info.idBilling << " | " << B->info.namaUser << " | " << B->info.jamMulai << " | " << B->info.durasi << " Jam | Rp" << B->info.totalBayar << endl;
+            cout << " ID Billing: " << B->info.idBilling << " | " << B->info.namaUser << " | " << B->info.jamMulai << ":00 - " << B->info.jamSelesai << ":00 | " << B->info.durasi << " Jam | Rp" << B->info.totalBayar << endl;
             B = B->next;
         }
     }

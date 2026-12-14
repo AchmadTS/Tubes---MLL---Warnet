@@ -30,8 +30,8 @@ int main() {
 
     int pilihan;
     string idPC, namaPC, tipe, status;
-    string idBilling, namaUser, jamMulai;
-    int tarifPerJam, durasi;
+    string idBilling, namaUser;
+    int jamMulai, tarifPerJam, durasi;
 
     createList(L);
     do {
@@ -103,22 +103,25 @@ int main() {
                     break;
                 }
 
-                cout << "ID Billing           : ";
+                cout << "ID Billing             : ";
                 cin >> idBilling;
                 if (findBilling(K, idBilling) != nullptr) {
                     cout << "ID Billing sudah terdaftar pada komputer ini!" << endl;
                     break;
                 }
 
-                cout << "Nama User            : ";
+                cout << "Nama User              : ";
                 cin >> namaUser;
-                cout << "Jam Mulai (cth 08:00): ";
+                cout << "Jam Mulai (0-23, cth 8): ";
                 cin >> jamMulai;
-                cout << "Durasi (jam)         : ";
+                cout << "Durasi (jam)           : ";
                 cin >> durasi;
 
                 B = createBilling(idBilling, namaUser, jamMulai, durasi);
                 insertBilling(K, B);
+                if (findBilling(K, idBilling) != B) {
+                    delete B; // kalau ditolak (bentrok/tidak valid)
+                }
                 break;
             }
 
@@ -141,7 +144,7 @@ int main() {
                 } else {
                     cout << "Ditemukan: [" << B->info.idBilling << "] "
                          << B->info.namaUser << " | "
-                         << B->info.jamMulai << " | "
+                         << B->info.jamMulai << ":00 - " << B->info.jamSelesai << ":00 | "
                          << B->info.durasi << " jam | Total Bayar: Rp"
                          << B->info.totalBayar
                          << endl;
