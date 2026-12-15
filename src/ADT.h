@@ -43,5 +43,6 @@ void insertBilling(Adr_Komputer &K, Adr_Billing B);
 void deleteBilling(Adr_Komputer &K, string idBilling);
 void printBilling(Adr_Komputer K);
 void printAll(List_Warnet L);
-
+void updateTarifPC(List_Warnet &L, string idPC, int tarifBaru);
+void hitungTotalPendapatan(List_Warnet L);
 #endif

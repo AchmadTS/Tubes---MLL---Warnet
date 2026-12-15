@@ -221,3 +221,46 @@ void printAll(List_Warnet L) {
         }
     }
 }
+
+// 4. Fitur kreatif tambahan
+void updateTarifPC(List_Warnet &L, string idPC, int tarifBaru) {
+    Adr_Komputer K = findKomputer(L, idPC);
+    if (K == nullptr) {
+        cout << "Komputer tidak ditemukan!" << endl;
+    } else if (tarifBaru <= 0) {
+        cout << "Tarif baru tidak valid (harus lebih dari 0)!" << endl;
+    } else {
+        int tarifLama = K->info.tarifPerJam;
+        K->info.tarifPerJam = tarifBaru;
+        cout << "Tarif komputer [" << idPC << "] berhasil diperbarui dari Rp" << tarifLama << "/jam menjadi Rp" << tarifBaru << "/jam!" << endl;
+    }
+}
+
+void hitungTotalPendapatan(List_Warnet L) {
+    if (L.first == nullptr) {
+        cout << "Data warnet kosong!" << endl;
+    } else {
+        Adr_Komputer K = L.first;
+        Adr_Billing B;
+        int totalKeseluruhan = 0;
+
+        while (K != nullptr) {
+            int totalPerPC = 0;
+            int jumlahBilling = 0;
+
+            B = K->nextBilling;
+            while (B != nullptr) {
+                totalPerPC += B->info.totalBayar;
+                jumlahBilling++;
+                B = B->next;
+            }
+
+            cout << "[" << K->info.idPC << "] " << K->info.namaPC << " (" << K->info.tipe << ") | " << jumlahBilling << " Billing | Pendapatan: Rp" << totalPerPC << endl;
+            totalKeseluruhan += totalPerPC;
+            K = K->next;
+        }
+
+        cout << "---------------------------------------------------------" << endl;
+        cout << "Total Pendapatan Keseluruhan Warnet: Rp" << totalKeseluruhan << endl;
+    }
+}

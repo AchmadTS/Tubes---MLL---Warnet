@@ -18,9 +18,11 @@ void tampilkanMenu() {
     cout << "  8. Tampilkan Riwayat Billing Komputer (Print Child)" << endl;
     cout << "[ LAINNYA ]" << endl;
     cout << "  9. Tampilkan Semua Data Warnet (Print All)" << endl;
+    cout << " 10. Update Tarif Komputer (Update Parent)" << endl;
+    cout << " 11. Hitung Total Pendapatan Warnet" << endl;
     cout << "  0. Keluar" << endl;
     cout << "=========================================================" << endl;
-    cout << "Pilih menu [0-9]: ";
+    cout << "Pilih menu [0-11]: ";
 }
 
 int main() {
@@ -189,13 +191,38 @@ int main() {
                 break;
             }
 
+            case 10: {
+                cout << "--- UPDATE TARIF KOMPUTER ---" << endl;
+                cout << "Masukkan ID PC : ";
+                cin >> idPC;
+
+                K = findKomputer(L, idPC);
+                if (K == nullptr) {
+                    cout << "Komputer tidak ditemukan!" << endl;
+                    break;
+                }
+
+                cout << "Tarif saat ini : Rp" << K->info.tarifPerJam << "/jam" << endl;
+                cout << "Tarif baru     : ";
+                cin >> tarifPerJam;
+
+                updateTarifPC(L, idPC, tarifPerJam);
+                break;
+            }
+
+            case 11: {
+                cout << "--- LAPORAN PENDAPATAN WARNET ---" << endl;
+                hitungTotalPendapatan(L);
+                break;
+            }
+
             case 0: {
                 cout << "Membersihkan memori dan keluar dari program..." << endl;
                 break;
             }
 
             default:
-                cout << "Pilihan tidak tersedia. Silakan pilih 0 - 9." << endl;
+                cout << "Pilihan tidak tersedia. Silakan pilih 0 - 11." << endl;
                 break;
         }
     } while (pilihan != 0);
