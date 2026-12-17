@@ -19,10 +19,11 @@ void tampilkanMenu() {
     cout << "[ LAINNYA ]" << endl;
     cout << "  9. Tampilkan Semua Data Warnet (Print All)" << endl;
     cout << " 10. Update Tarif Komputer (Update Parent)" << endl;
-    cout << " 11. Hitung Total Pendapatan Warnet" << endl;
+    cout << " 11. Hitung Total Pendapatan Warnet" << endl;    cout << " 12. Perpanjang Durasi Billing" << endl;
+    cout << " 13. Statistik Billing" << endl;
     cout << "  0. Keluar" << endl;
     cout << "=========================================================" << endl;
-    cout << "Pilih menu [0-11]: ";
+    cout << "Pilih menu [0-13]: ";
 }
 
 int main() {
@@ -213,6 +214,55 @@ int main() {
             case 11: {
                 cout << "--- LAPORAN PENDAPATAN WARNET ---" << endl;
                 hitungTotalPendapatan(L);
+                break;
+            }
+
+            // 12. Perpanjang Sesi Billing
+            case 12: {
+                int tambahanJam;
+
+                cout << "--- PERPANJANG SESI BILLING ---" << endl;
+                cout << "Masukkan ID PC: ";
+                cin >> idPC;
+
+                K = findKomputer(L, idPC);
+                if (K == nullptr) {
+                    cout << "Komputer tidak ditemukan!" << endl;
+                    break;
+                }
+                cout << "Masukkan ID Billing: ";
+                cin >> idBilling;
+
+                B = findBilling(K, idBilling);
+                if (B == nullptr) {
+                    cout << "Billing tidak ditemukan!" << endl;
+                } else {
+                    cout << "Ditemukan: [" << B->info.idBilling << "] "
+                         << B->info.namaUser << " | "
+                         << B->info.jamMulai << ":00 - " << B->info.jamSelesai << ":00 | "
+                         << B->info.durasi << " jam | Total Bayar: Rp"
+                         << B->info.totalBayar
+                         << endl;
+
+                    cout << "Masukkan tambahan jam: ";
+                    cin >> tambahanJam;
+
+                    perpanjangSesi(K, B, tambahanJam);
+                }
+                break;
+            }
+
+            case 13: {
+                cout << "--- STATISTIK BILLING ---" << endl;
+                cout << "Masukkan ID PC: ";
+                cin >> idPC;
+
+                K = findKomputer(L, idPC);
+                if (K == nullptr) {
+                    cout << "Komputer tidak ditemukan!" << endl;
+                } else {
+                    statistikSesi(K);
+                }
                 break;
             }
 

@@ -264,3 +264,94 @@ void hitungTotalPendapatan(List_Warnet L) {
         cout << "Total Pendapatan Keseluruhan Warnet: Rp" << totalKeseluruhan << endl;
     }
 }
+
+// Method Tambahan: perpanjangSesi
+void perpanjangSesi(Adr_Komputer K, Adr_Billing B, int tambahanJam) {
+    Adr_Billing Q;
+    int jamSelesaiBaru, durasiBaru, jamMulaiSesiLain, jamSelesaiSesiLain;
+    bool terjadiBentrok;
+
+    if (K == nullptr || B == nullptr) {
+        cout << "ID PC atau ID Billing tidak ditemukan!" << endl;
+    } else if (tambahanJam <= 0) {
+        cout << "Tambahan jam harus lebih dari 0!" << endl;
+    } else {
+        jamSelesaiBaru = B->info.jamSelesai + tambahanJam;
+        durasiBaru = B->info.durasi + tambahanJam;
+
+        // cek jika jam selesai baru lebih dari 24
+        if (jamSelesaiBaru > 24) {
+            cout << "Perpanjangan sesi melebihi jam operasional!" << endl;
+        } else {
+            terjadiBentrok = false;
+            Q = K->nextBilling;
+            while (Q != nullptr && terjadiBentrok == false) {
+                if (Q != B) {
+                    jamMulaiSesiLain = Q->info.jamMulai;
+                    jamSelesaiSesiLain = jamMulaiSesiLain + Q->info.durasi;
+                    if (B->info.jamMulai < jamSelesaiSesiLain && jamMulaiSesiLain < jamSelesaiBaru) {
+                        terjadiBentrok = true;
+                    }
+                }
+                Q = Q->next;
+            }
+
+            if (terjadiBentrok) {
+                cout << "Perpanjangan sesi bentrok dengan billing lain di komputer ini!" << endl;
+            } else {
+                B->info.durasi = durasiBaru;
+                B->info.jamSelesai = jamSelesaiBaru;
+                B->info.totalBayar = B->info.totalBayar + (tambahanJam * K->info.tarifPerJam);
+                cout << "Billing [" << B->info.idBilling << "] diperpanjang "
+                     << tambahanJam << "jam | Jam selesai baru: "
+                     << B->info.jamSelesai << ":00" << "| Total Bayar: Rp" << B->info.totalBayar << endl;
+            }
+        }
+    }
+}
+
+// Method Tambahan: statistikSesi
+void statistikSesi(Adr_Komputer K) {
+    int jumlahBilling, totalJam, totalPendapatan;
+    Adr_Billing B, billingDurasiTerlama, BillingBiayaTertinggi;
+    double rataRataDurasi;
+
+    if (K == nullptr) {
+        cout << "ID Kompter ini tidak ditemukan!" << endl;
+    } else if (K->nextBilling == nullptr) {
+        cout << "Belum ada billing pada komputer ini!" << endl;
+    } else {
+        jumlahBilling = 0;
+        totalJam = 0;
+        totalPendapatan = 0;
+
+        billingDurasiTerlama = K->nextBilling;
+        BillingBiayaTertinggi = K->nextBilling;
+
+        B = K->nextBilling;
+        while (B != nullptr) {
+            jumlahBilling = jumlahBilling + 1;
+            totalJam = totalJam + B->info.durasi;
+            totalPendapatan = totalPendapatan + B->info.totalBayar;
+            if (B->info.durasi ) {
+                billingDurasiTerlama = B;
+            }
+            if (B->info.totalBayar > BillingBiayaTertinggi->info.totalBayar) {
+                BillingBiayaTertinggi = B;
+            }
+            B = B->next;
+        }
+
+        rataRataDurasi = totalJam / jumlahBilling;
+
+        cout << "--- STATISTIK [" << K->info.idPC << "] " << K->info.namaPC << " ---" << endl;
+        cout << "Jumlah billing     : " << jumlahBilling << endl;
+        cout << "Total jam          : " << totalJam << endl;
+        cout << "Rata rata durasi   : " << rataRataDurasi << endl;
+        cout << "Billing terlama    : " << "[" << billingDurasiTerlama->info.idBilling << "] "
+            << billingDurasiTerlama->info.namaUser << " (" << billingDurasiTerlama->info.durasi << " Jam)" << endl;
+        cout << "Billing termahal   : " << "[" << BillingBiayaTertinggi->info.idBilling << "] "
+            << BillingBiayaTertinggi->info.namaUser << " (Rp " << BillingBiayaTertinggi->info.totalBayar << ")" << endl;
+        cout << "Total pendapatan   : Rp" << totalPendapatan << endl;
+    }
+}

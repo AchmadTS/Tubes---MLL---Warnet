@@ -1,6 +1,6 @@
 #ifndef ADT_H_INCLUDED
 #define ADT_H_INCLUDED
-#include<iostream>
+#include <iostream>
 
 using namespace std;
 
@@ -45,4 +45,6 @@ void printBilling(Adr_Komputer K);
 void printAll(List_Warnet L);
 void updateTarifPC(List_Warnet &L, string idPC, int tarifBaru);
 void hitungTotalPendapatan(List_Warnet L);
+void perpanjangSesi(Adr_Komputer K, Adr_Billing B, int tambahanJam);
+void statistikSesi(Adr_Komputer K);
 #endif
