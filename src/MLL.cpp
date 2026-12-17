@@ -117,16 +117,18 @@ Adr_Billing findBilling(Adr_Komputer K, string idBilling) {
     }
 }
 
-bool bentrok(Adr_Komputer K, Adr_Billing B) {
+bool bentrok(Adr_Komputer K, Adr_Billing B, int tambahanJam) {
     Adr_Billing Q = K->nextBilling;
-    int s1 = B->info.jamMulai;
-    int e1 = s1 + B->info.durasi;
-    int s2, e2;
+    int sBaru = B->info.jamMulai;
+    int eBaru = sBaru + B->info.durasi + tambahanJam;
+    int sCurr, eCurr;
     while (Q != nullptr) {
-        s2 = Q->info.jamMulai;
-        e2 = s2 + Q->info.durasi;
-        if (s1 < e2 && s2 < e1) {
-            return true;
+        if (Q != B) {
+            sCurr = Q->info.jamMulai;
+            eCurr = sCurr + Q->info.durasi;
+            if (sBaru < eCurr && sCurr < eBaru) {
+                return true;
+            }
         }
         Q = Q->next;
     }
