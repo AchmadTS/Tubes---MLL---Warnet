@@ -19,7 +19,8 @@ void tampilkanMenu() {
     cout << "[ LAINNYA ]" << endl;
     cout << "  9. Tampilkan Semua Data Warnet (Print All)" << endl;
     cout << " 10. Update Tarif Komputer (Update Parent)" << endl;
-    cout << " 11. Hitung Total Pendapatan Warnet" << endl;    cout << " 12. Perpanjang Durasi Billing" << endl;
+    cout << " 11. Hitung Total Pendapatan Warnet" << endl;
+    cout << " 12. Perpanjang Durasi Billing" << endl;
     cout << " 13. Statistik Billing" << endl;
     cout << "  0. Keluar" << endl;
     cout << "=========================================================" << endl;
@@ -267,26 +268,14 @@ int main() {
             }
 
             case 0: {
-                cout << "Membersihkan memori dan keluar dari program..." << endl;
+                cout << "Keluar dari program..." << endl;
                 break;
             }
 
             default:
-                cout << "Pilihan tidak tersedia. Silakan pilih 0 - 11." << endl;
+                cout << "Pilihan tidak tersedia. Silakan pilih 0 - 13." << endl;
                 break;
         }
     } while (pilihan != 0);
-
-    while (L.first != nullptr) {
-        K = L.first;
-        while (K->nextBilling != nullptr) {
-            B = K->nextBilling;
-            K->nextBilling = B->next;
-            delete B;
-        }
-        L.first = K->next;
-        delete K;
-    }
-
     return 0;
 }
