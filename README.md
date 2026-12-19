@@ -21,4 +21,4 @@
 | Nama | NIM | Tugas |
 | :--- | :--- | :--- |
 | **Muhammad Syahrul Ihsan** (`@pukislukis`) | `103022500063` | Implementasi Primitif (`MLL.cpp`) & `main.cpp` |
-| **Achmad Tirto Sudiro** (`@AchmadTS`) | `103022530029` | Desain Arsitektur MLL, Pseudocode, & Header (`ADT.h`) |
+| **Achmad Tirto Sudiro** (`@AchmadTS`) | `103022530029` | Desain Arsitektur MLL, (`ADT.h`), method `updateTarifPC`, `hitungTotalPendapatan`, dan membuat dokumen |
