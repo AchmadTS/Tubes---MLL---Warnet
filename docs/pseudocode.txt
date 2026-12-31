@@ -1,9 +1,10 @@
 type Infotype_Billing <
     idBilling   : string
     namaUser    : string
-    jamMulai    : string
     durasi      : integer
     totalBayar  : integer
+    jamMulai    : integer
+    jamSelesai  : integer
 >
 
 type Adr_Billing : pointer to Elm_Billing
@@ -164,10 +165,10 @@ Endprocedure
 
 // --- OPERASI CHILD (BILLING) ---
 
-Function createBilling(idBilling, namaUser, jamMulai : string, durasi : integer) -> Adr_Billing
+Function createBilling(idBilling, namaUser : string, jamMulai, durasi : integer) -> Adr_Billing
 {
     I.S. : Terdefinisi idBilling, namaUser, jamMulai, dan durasi
-    F.S. : Mengembalikan alamat elemen billing baru yang telah dialokasi dengan info sesuai parameter, totalBayar = 0, dan next = NIL
+    F.S. : Mengembalikan alamat elemen billing baru dengan jamSelesai = 0, totalBayar = 0, dan next = NIL
 }
 Kamus
     B : Adr_Billing
@@ -177,6 +178,7 @@ Algoritma
     B->info.namaUser   = namaUser
     B->info.jamMulai   = jamMulai
     B->info.durasi     = durasi
+    B->info.jamSelesai = 0
     B->info.totalBayar = 0
     B->next            = NIL
     return B
@@ -204,7 +206,7 @@ Endfunction
 Procedure insertBilling(In/Out K : Adr_Komputer, In B : Adr_Billing)
 {
     I.S. : Terdefinisi K yang mungkin NIL, dan B sudah dialokasi
-    F.S. : Jika K != NIL dan idBilling belum terdaftar, totalBayar B dihitung (durasi * tarifPerJam), B ditambahkan sebagai elemen terakhir pada list billing K, dan tampilkan pesan berhasil beserta totalBayar, jika tidak valid, tampilkan pesan error
+    F.S. : Jika data valid, totalBayar dan jamSelesai B terisi, lalu B menjadi elemen terakhir pada list billing K. Jika tidak, tampil pesan error
 }
 Kamus
     Q : Adr_Billing
@@ -213,8 +215,13 @@ Algoritma
         output("Komputer tidak ditemukan!")
     else if findBilling(K, B->info.idBilling) != NIL then
         output("ID Billing sudah terdaftar pada komputer ini!")
+    else if B->info.jamMulai < 0 or B->info.durasi <= 0 or B->info.jamMulai + B->info.durasi > 24 then
+        output("Jam atau durasi tidak valid!")
+    else if bentrok(K, B, 0) then
+        output("Jam bentrok dengan billing lain pada komputer ini!")
     else
         B->info.totalBayar = B->info.durasi * K->info.tarifPerJam
+        B->info.jamSelesai = B->info.jamMulai + B->info.durasi
         if K->nextBilling == NIL then
             K->nextBilling = B
         else
@@ -274,7 +281,7 @@ Algoritma
     else
         B = K->nextBilling
         while B != NIL do
-            output(B->info.idBilling, B->info.namaUser, B->info.jamMulai, B->info.durasi, B->info.totalBayar)
+            output(B->info.idBilling, B->info.namaUser, B->info.jamMulai, B->info.jamSelesai, B->info.durasi, B->info.totalBayar)
             B = B->next
         endwhile
     endif
@@ -300,5 +307,153 @@ Algoritma
             printBilling(K)
             K = K->next
         endwhile
+    endif
+Endprocedure
+
+// --- METHOD TAMBAHAN
+
+Function bentrok(K : Adr_Komputer, B : Adr_Billing, tambahanJam : integer) -> boolean
+{
+    I.S. : Terdefinisi K tidak NIL, B, dan tambahanJam (default 0)
+    F.S. : Mengembalikan true jika jam B bertabrakan dengan billing lain pada K, false jika tidak
+}
+Kamus
+    Q : Adr_Billing
+    sBaru, eBaru, sCurr, eCurr : integer
+Algoritma
+    Q = K->nextBilling
+    sBaru = B->info.jamMulai
+    eBaru = sBaru + B->info.durasi + tambahanJam
+    while Q != NIL do
+        if Q != B then
+            sCurr = Q->info.jamMulai
+            eCurr = sCurr + Q->info.durasi
+            if sBaru < eCurr and sCurr < eBaru then
+                return true
+            endif
+        endif
+        Q = Q->next
+    endwhile
+    return false
+Endfunction
+
+Procedure updateTarifPC(In/Out L : List_Warnet, In idPC : string, In tarifBaru : integer)
+{
+    I.S. : Terdefinisi List_Warnet L, idPC, dan tarifBaru
+    F.S. : Tarif komputer idPC menjadi tarifBaru jika ditemukan dan tarifBaru > 0. Jika tidak, tampil pesan error
+}
+Kamus
+    K : Adr_Komputer
+    tarifLama : integer
+Algoritma
+    K = findKomputer(L, idPC)
+    if K == NIL then
+        output("Komputer tidak ditemukan!")
+    else if tarifBaru <= 0 then
+        output("Tarif baru tidak valid (harus lebih dari 0)!")
+    else
+        tarifLama = K->info.tarifPerJam
+        K->info.tarifPerJam = tarifBaru
+        output("Tarif komputer [", idPC, "] berhasil diperbarui dari Rp", tarifLama, "/jam menjadi Rp", tarifBaru, "/jam!")
+    endif
+Endprocedure
+
+Procedure hitungTotalPendapatan(In L : List_Warnet)
+{
+    I.S. : Terdefinisi List_Warnet L yang mungkin kosong
+    F.S. : Menampilkan jumlah billing dan pendapatan tiap komputer serta total pendapatan warnet
+}
+Kamus
+    K : Adr_Komputer
+    B : Adr_Billing
+    totalKeseluruhan, totalPerPC, jumlahBilling : integer
+Algoritma
+    if L.first == NIL then
+        output("Data warnet kosong!")
+    else
+        K = L.first
+        totalKeseluruhan = 0
+        while K != NIL do
+            totalPerPC = 0
+            jumlahBilling = 0
+            B = K->nextBilling
+            while B != NIL do
+                totalPerPC = totalPerPC + B->info.totalBayar
+                jumlahBilling = jumlahBilling + 1
+                B = B->next
+            endwhile
+            output("[", K->info.idPC, "] ", K->info.namaPC, " (", K->info.tipe, ") | ", jumlahBilling, " Billing | Pendapatan: Rp", totalPerPC)
+            totalKeseluruhan = totalKeseluruhan + totalPerPC
+            K = K->next
+        endwhile
+        output("Total Pendapatan Keseluruhan Warnet: Rp", totalKeseluruhan)
+    endif
+Endprocedure
+
+Procedure perpanjangSesi(In K : Adr_Komputer, In/Out B : Adr_Billing, In tambahanJam : integer)
+{
+    I.S. : Terdefinisi K dan B yang mungkin NIL, serta tambahanJam
+    F.S. : Jika valid, durasi, jamSelesai, dan totalBayar B bertambah. Jika tidak, tampil pesan error
+}
+Kamus
+    -
+Algoritma
+    if K == NIL or B == NIL then
+        output("ID PC atau ID Billing tidak ditemukan!")
+    else if tambahanJam <= 0 then
+        output("Tambahan jam harus lebih dari 0!")
+    else if B->info.jamSelesai + tambahanJam > 24 then
+        output("Perpanjangan sesi melebihi jam operasional!")
+    else if bentrok(K, B, tambahanJam) then
+        output("Perpanjangan sesi bentrok dengan billing lain di komputer ini!")
+    else
+        B->info.durasi = B->info.durasi + tambahanJam
+        B->info.jamSelesai = B->info.jamSelesai + tambahanJam
+        B->info.totalBayar = B->info.totalBayar + tambahanJam * K->info.tarifPerJam
+        output("Billing [", B->info.idBilling, "] diperpanjang ", tambahanJam, " jam | Jam selesai baru: ", B->info.jamSelesai, ":00 | Total Bayar: Rp", B->info.totalBayar)
+    endif
+Endprocedure
+
+Procedure statistikSesi(In K : Adr_Komputer)
+{
+    I.S. : Terdefinisi K yang mungkin NIL
+    F.S. : Menampilkan statistik billing komputer K, atau pesan jika K = NIL atau belum ada billing
+}
+Kamus
+    B, billingDurasiTerlama, billingBiayaTertinggi : Adr_Billing
+    jumlahBilling, totalJam, totalPendapatan : integer
+    rataRataDurasi : real
+Algoritma
+    if K == NIL then
+        output("ID Komputer ini tidak ditemukan!")
+    else if K->nextBilling == NIL then
+        output("Belum ada billing pada komputer ini!")
+    else
+        jumlahBilling = 0
+        totalJam = 0
+        totalPendapatan = 0
+        billingDurasiTerlama = K->nextBilling
+        billingBiayaTertinggi = K->nextBilling
+        B = K->nextBilling
+        while B != NIL do
+            jumlahBilling = jumlahBilling + 1
+            totalJam = totalJam + B->info.durasi
+            totalPendapatan = totalPendapatan + B->info.totalBayar
+            if B->info.durasi > billingDurasiTerlama->info.durasi then
+                billingDurasiTerlama = B
+            endif
+            if B->info.totalBayar > billingBiayaTertinggi->info.totalBayar then
+                billingBiayaTertinggi = B
+            endif
+            B = B->next
+        endwhile
+        rataRataDurasi = real(totalJam) / jumlahBilling
+        output("--- STATISTIK [", K->info.idPC, "] ", K->info.namaPC, " ---")
+        output("Jumlah billing     : ", jumlahBilling)
+        output("Total jam          : ", totalJam)
+        output("Rata rata durasi   : ", rataRataDurasi)
+        output("Billing terlama    : [", billingDurasiTerlama->info.idBilling, "] ", billingDurasiTerlama->info.namaUser, " (", billingDurasiTerlama->info.durasi, " Jam)")
+        output("Billing termahal   : [", billingBiayaTertinggi->info.idBilling, "] ", billingBiayaTertinggi->info.namaUser, " (Rp ", billingBiayaTertinggi->info.totalBayar, ")")
+        output("Total pendapatan   : Rp", totalPendapatan)
     endif
 Endprocedure
